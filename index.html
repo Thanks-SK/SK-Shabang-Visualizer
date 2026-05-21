@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHABANG — Drake ft. Quavo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #050505; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 40px 16px; }
+
+/* hidden YT player */
+
+
+.mv-root {
+  background: #0a0a0a;
+  color: #e8e8e8;
+  font-family: 'JetBrains Mono', monospace;
+  width: 100%;
+  max-width: 720px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #1a1a1a;
+}
+
+.scanlines {
+  position: fixed; inset: 0; pointer-events: none; z-index: 100;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px);
+}
+
+.header {
+  background: #111;
+  border-bottom: 1px solid #222;
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 8px;
+  position: sticky; top: 0; z-index: 10;
+}
+
+.dot { width: 11px; height: 11px; border-radius: 50%; }
+.dot-r { background: #ff5f57; }
+.dot-y { background: #ffbd2e; }
+.dot-g { background: #28c840; }
+
+.title-bar {
+  margin-left: 8px; font-size: 11px; color: #555;
+  flex: 1; text-align: center; letter-spacing: 2px; text-transform: uppercase;
+}
+.prompt-prefix { color: #28c840; }
+
+.section-label {
+  font-size: 10px; letter-spacing: 3px; color: #444;
+  text-transform: uppercase; padding: 16px 20px 6px;
+}
+
+.lyrics-container {
+  padding: 0 20px 20px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+
+.line {
+  font-size: 13px; line-height: 1.8; color: #aaa;
+  transition: color 0.15s; padding: 1px 0; cursor: default;
+}
+.line:hover { color: #fff; }
+.line.active { color: #fff; }
+.line.section-header {
+  color: #444; font-size: 10px; letter-spacing: 3px;
+  margin-top: 14px; margin-bottom: 2px;
+}
+
+.tech {
+  display: inline-block; font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 700; border-radius: 4px;
+  padding: 1px 6px; position: relative; top: -1px;
+}
+.tech-shebang   { background: #1a2a1a; color: #4dff91; border: 1px solid #2a4a2a; }
+.tech-git       { background: #2a1a10; color: #ff8c42; border: 1px solid #4a3020; }
+.tech-cli       { background: #0d1a2a; color: #58b4ff; border: 1px solid #1a3050; }
+.tech-regex     { background: #2a1a2a; color: #d988ff; border: 1px solid #4a2a4a; }
+.tech-error     { background: #2a0d0d; color: #ff4d4d; border: 1px solid #4a1a1a; }
+.tech-flag      { background: #1a1a10; color: #e8e84d; border: 1px solid #3a3a18; }
+.tech-skip      { background: #1a1a1a; color: #666; border: 1px solid #2a2a2a; text-decoration: line-through; }
+.tech-network   { background: #0d2020; color: #4de8e8; border: 1px solid #1a4040; }
+.tech-env       { background: #1a1a2a; color: #8888ff; border: 1px solid #2a2a4a; }
+.tech-polymarket{ background: #1a200d; color: #99dd44; border: 1px solid #304010; }
+
+.player-bar {
+  position: sticky; bottom: 0;
+  background: #111; border-top: 1px solid #222;
+  padding: 10px 20px;
+  display: flex; align-items: center; gap: 12px; z-index: 10;
+}
+
+.play-btn {
+  background: #28c840; border: none; border-radius: 50%;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+}
+.play-btn i { font-size: 14px; color: #000; }
+.play-btn:disabled { background: #333; cursor: not-allowed; }
+.play-btn:disabled i { color: #666; }
+
+.track-info { flex: 1; min-width: 0; }
+.track-name-wrap { overflow: hidden; width: 100%; }
+.track-name-wrap { overflow: hidden; width: 100%; text-align: center; }
+.track-name { font-size: 12px; color: #fff; font-weight: 700; letter-spacing: 1px; display: inline-block; white-space: nowrap; transform: translateX(0); }
+.track-name.scrolling { animation: marquee 12s linear infinite; }
+@keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+.track-artist{ font-size: 10px; color: #555; margin-top: 1px; }
+
+.progress-wrap { flex: 2; display: flex; flex-direction: column; gap: 4px; }
+.progress-bar-bg {
+  height: 3px; background: #222; border-radius: 2px;
+  cursor: pointer; position: relative;
+}
+.progress-bar-fill {
+  height: 100%; background: #28c840; border-radius: 2px;
+  width: 0%; transition: width 0.5s linear;
+}
+.time-row { display: flex; justify-content: space-between; font-size: 9px; color: #444; }
+
+.loading-msg { font-size: 10px; color: #444; letter-spacing: 1px; }
+.sync-wrap { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.sync-label { font-size: 9px; color: #444; letter-spacing: 1px; }
+.sync-val { font-size: 10px; color: #28c840; min-width: 28px; text-align: center; }
+.sync-btn { background: #1a1a1a; border: 1px solid #2a2a2a; color: #aaa; border-radius: 4px; width: 22px; height: 22px; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; line-height: 1; padding: 0; }
+.sync-btn:hover { border-color: #28c840; color: #28c840; }
+
+#lyrics-scroll { overflow-y: auto; max-height: 65vh; scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- Hidden YT player - must be on screen with real size for API to work -->
+<div id="yt-player-wrap" style="position:fixed;bottom:0;right:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;"><div id="yt-player" style="width:320px;height:180px;"></div></div>
+
+<div class="mv-root">
+  <div class="header">
+    <div class="dot dot-r"></div>
+    <div class="dot dot-y"></div>
+    <div class="dot dot-g"></div>
+    <div class="title-bar"><span class="prompt-prefix">$</span> now_playing Drake - Shabang ft. Quavo</div>
+  </div>
+
+  <div id="lyrics-scroll">
+    <div class="section-label">// output stream</div>
+    <div class="lyrics-container" id="lines">
+
+      <div class="line section-header" data-t="3">[INTRO: Drake]</div>
+      <div class="line" data-t="5">Yeah,</div>
+      <div class="line" data-t="7">Ice 🧊</div>
+      <div class="line" data-t="11">Yeah</div>
+
+      <div class="line section-header" data-t="12">[CHORUS]</div>
+      <div class="line" data-t="13">Maneesh on the beat, <span class="tech tech-shebang">#!/bin/bash</span> (Woo)</div>
+      <div class="line" data-t="16">All of my opps, they dead</div>
+      <div class="line" data-t="18">Why do they <span class="tech tech-flag">--gas</span> me up?</div>
+      <div class="line" data-t="20">Where does it go? My head (Mama)</div>
+      <div class="line" data-t="22">how much I got? A lot</div>
+      <div class="line" data-t="24">Don't leave again, I won't</div>
+      <div class="line" data-t="26">Thinkin' of tryin' me, do like Bryson, 🐈-🍑 🥷🏾, then don't</div>
+
+      <div class="line section-header" data-t="29">[VERSE: Drake & Quavo]</div>
+      <div class="line" data-t="31">Can I <span class="tech tech-error">try { forgive() }</span> <span class="tech tech-error">catch { I can't }</span></div>
+      <div class="line" data-t="32">What do I need? Some <span class="tech tech-cli">&lt;head&gt;</span></div>
+      <div class="line" data-t="34">Shorty keep askin' the date - she tryna finesse <span class="tech tech-polymarket">Polymarket</span> for bread (Bando)</div>
+      <div class="line" data-t="37">Where is the beef? It's <span class="tech tech-git">git merge --cooked</span></div>
+      <div class="line" data-t="39">Where is the boy? He's <span class="tech tech-git">git commit --booked</span> (Skrrt)</div>
+      <div class="line" data-t="41">Don't even <span class="tech tech-cli">grep</span> none of these names at the <span class="tech tech-cli">top</span> of the charts, I looked (Huh?)</div>
+      <div class="line" data-t="42">Am I upset? A bit. Last one you dropped was <span class="tech tech-error">500 Internal Server Error</span></div>
+      <div class="line" data-t="46">I did <span class="tech tech-cli">$ play</span> on that ho</div>
+      <div class="line" data-t="48"><span class="tech tech-skip">mid</span> <span class="tech tech-skip">mid</span> <span class="tech tech-skip">mid</span> <span class="tech tech-skip">skip</span> <span class="tech tech-skip">skip</span></div>
+      <div class="line" data-t="48">What should I take? A <span class="tech tech-cli">ssh trip</span> (Gone)</div>
+      <div class="line" data-t="50">Who should I take? His 😈</div>
+      <div class="line" data-t="52">Tennis lessons with a Nike skirt on and her 🍑 poppin' out, you're sick (She bad)</div>
+      <div class="line" data-t="55">Where is the <span class="tech tech-cli">GOAT</span>? They need one</div>
+      <div class="line" data-t="57">The <span class="tech tech-cli">$ which mirror</span> right here, I see one</div>
+      <div class="line" data-t="59">My 🥷🏾 don't know how to pay me back, so he said next hat he catch is a free one</div>
+      <div class="line" data-t="63">What kinda <span class="tech tech-git">git clip</span>? <span class="tech tech-flag">--extendo</span></div>
+      <div class="line" data-t="65">What kinda <span class="tech tech-cli">toggle --switch</span>? Not <span class="tech tech-regex">/Nintendo/</span></div>
+      <div class="line" data-t="67">Y'all hangin' out with <span class="tech tech-network">192.168.0.friends</span></div>
+      <div class="line" data-t="68">They hangin' out the <span class="tech tech-cli">$ window &amp;</span> (Baow)</div>
+      <div class="line" data-t="71">What's up with gang? We back</div>
+      <div class="line" data-t="73">What's in my <span class="tech tech-env">$RAPS</span>? It's <span class="tech tech-env">$FACTS</span></div>
+      <div class="line" data-t="75">She said she miss me, <span class="tech tech-flag">--all-caps</span> gotta aim better than that</div>
+      <div class="line" data-t="77">What's up with life? It's <span class="tech tech-flag">--lit</span> but I know it get better than that</div>
+      <div class="line" data-t="79">I know it get better than that</div>
+      <div class="line" data-t="81">I know it get better than that</div>
+
+      <div class="line section-header" data-t="83">[CHORUS x2]</div>
+      <div class="line" data-t="85">Maneesh on the beat, <span class="tech tech-shebang">#!/bin/bash</span> (Woo)</div>
+      <div class="line" data-t="88">All of my opps, they dead</div>
+      <div class="line" data-t="90">Why do they <span class="tech tech-flag">--gas</span> me up?</div>
+      <div class="line" data-t="92">Where does it go? My head (Migo)</div>
+      <div class="line" data-t="95">How much I got? A lot</div>
+      <div class="line" data-t="97">Don't leave again, I won't</div>
+      <div class="line" data-t="100">Thinkin' of tryin' me, do like Bryson, 🐈-🍑 🥷🏾, then - Don't</div>
+      <div class="line" data-t="85">Maneesh on the beat, <span class="tech tech-shebang">#!/bin/bash</span> (Woo)</div>
+      <div class="line" data-t="88">All of my opps, they dead</div>
+      <div class="line" data-t="89">Why do they <span class="tech tech-flag">--gas</span> me up?</div>
+      <div class="line" data-t="91">Where does it go? My head (Migo)</div>
+      <div class="line" data-t="92">how much I got? A lot</div>
+      <div class="line" data-t="105">Don't leave again, I won't</div>
+      <div class="line" data-t="108">Thinkin' of tryin' me, do like Bryson, 🐈-🍑 🥷🏾, then - Don't</div>
+
+      <div class="line section-header" data-t="110">[OUTRO: Drake & Quavo]</div>
+      <div class="line" data-t="112">40, what's up? <span class="tech tech-shebang">#!/bin/bash</span> (Uh)</div>
+      <div class="line" data-t="114">All my opps, they <span class="tech tech-error">SIGKILL</span></div>
+      <div class="line" data-t="116">What am I now? <span class="tech tech-error">sudo possessed</span></div>
+      <div class="line" data-t="118">how do I feel, though? <span class="tech tech-cli">cache --refreshed</span> (Woo)</div>
+      <div class="line" data-t="120">Secrets I know got you <span class="tech tech-error">0xSTRESS</span></div>
+      <div class="line" data-t="128">Will I take those to my <span class="tech tech-git">git stash drop</span>? (What?)</div>
+      <div class="line" data-t="130">Haven't decided just yet, ayy, yeah</div>
+      <div class="line" data-t="132">40, what's up? <span class="tech tech-shebang">#!/bin/bash</span> (Uh)</div>
+      <div class="line" data-t="135">All of my opps, they <span class="tech tech-error">SIGKILL</span></div>
+      <div class="line" data-t="137">Please don't <span class="tech tech-cli">$ test -me</span> (What?)</div>
+      <div class="line" data-t="139">They tryna get back on the <span class="tech tech-network">net</span></div>
+      <div class="line" data-t="141">I'm tryna get back in the <span class="tech tech-network">localhost</span> (Woo)</div>
+      <div class="line" data-t="143">Yeah</div>
+    </div>
+  </div>
+
+  <div class="player-bar">
+    <button class="play-btn" id="playBtn" onclick="togglePlay()" disabled>
+      <i class="ti ti-player-play" id="playIcon"></i>
+    </button>
+
+    <div class="progress-wrap">
+      <div class="track-name-wrap"><div class="track-name">SHABANG • Drake ft. Quavo</div></div>
+      <div class="progress-bar-bg" id="progressBg" onclick="seekTo(event)">
+        <div class="progress-bar-fill" id="progress"></div>
+      </div>
+      <div class="time-row">
+        <span id="cur-time">0:00</span>
+        <span id="dur-time">0:00</span>
+      </div>
+    </div>
+    <span class="loading-msg" id="loading-msg">loading...</span>
+    <div class="sync-wrap">
+      <span class="sync-label">sync</span>
+      <button class="sync-btn" onclick="adjustOffset(-0.5)">−</button>
+      <span class="sync-val" id="sync-val">0s</span>
+      <button class="sync-btn" onclick="adjustOffset(0.5)">+</button>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex-shrink:0;">
+      <a href="https://twitch.tv/whotfsk" target="_blank" style="font-size:10px;color:#6441a5;text-decoration:none;letter-spacing:1px;display:flex;align-items:center;gap:4px;" onmouseover="this.style.color='#9147ff'" onmouseout="this.style.color='#6441a5'"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>WhoTfSK?</a>
+      <a href="https://github.com/Thanks-SK" target="_blank" style="font-size:10px;color:#333;text-decoration:none;letter-spacing:1px;" onmouseover="this.style.color='#28c840'" onmouseout="this.style.color='#333'">© Thanks-SK</a>
+    </div>
+  </div>
+</div>
+
+<!-- YT IFrame API -->
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+let player, raf, playing = false, syncOffset = 0;
+
+function adjustOffset(delta) {
+  syncOffset = Math.round((syncOffset + delta) * 10) / 10;
+  document.getElementById('sync-val').textContent = (syncOffset >= 0 ? '+' : '') + syncOffset + 's';
+}
+
+const allLines = document.querySelectorAll('.line[data-t]');
+const lineTimings = Array.from(allLines).map(el => ({ el, t: parseInt(el.dataset.t) }));
+
+function fmt(s) {
+  s = Math.floor(s);
+  const m = Math.floor(s / 60), sec = s % 60;
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+function updateActive(t) {
+  let active = null;
+  for (let i = lineTimings.length - 1; i >= 0; i--) {
+    if (lineTimings[i].t <= t) { active = lineTimings[i].el; break; }
+  }
+  allLines.forEach(el => el.classList.remove('active'));
+  if (active && !active.classList.contains('section-header')) {
+    active.classList.add('active');
+    active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function tick() {
+  if (!player || !playing) return;
+  const t = player.getCurrentTime() + syncOffset;
+  const dur = player.getDuration() || 1;
+  document.getElementById('progress').style.width = ((t / dur) * 100) + '%';
+  document.getElementById('cur-time').textContent = fmt(t);
+  document.getElementById('dur-time').textContent = fmt(dur);
+  updateActive(t);
+  raf = requestAnimationFrame(tick);
+}
+
+function togglePlay() {
+  if (!player) return;
+  const state = player.getPlayerState();
+  if (state === YT.PlayerState.PLAYING) {
+    player.pauseVideo();
+  } else {
+    player.playVideo();
+  }
+}
+
+function seekTo(e) {
+  if (!player) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  player.seekTo(frac * player.getDuration(), true);
+}
+
+// Called by YouTube API when ready
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('yt-player', {
+    videoId: 'fpr2AM8ziEs',
+    playerVars: {
+      autoplay: 0,
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
+      iv_load_policy: 3,
+      modestbranding: 1,
+      rel: 0,
+    },
+    events: {
+      onReady: () => {
+        document.getElementById('playBtn').disabled = false;
+        document.getElementById('loading-msg').style.display = 'none';
+        document.getElementById('dur-time').textContent = fmt(player.getDuration());
+      },
+      onStateChange: (e) => {
+        if (e.data === YT.PlayerState.PLAYING) {
+          playing = true;
+          document.getElementById('playIcon').className = 'ti ti-player-pause';
+          document.querySelector('.track-name').classList.add('scrolling');
+          raf = requestAnimationFrame(tick);
+        } else {
+          playing = false;
+          document.getElementById('playIcon').className = 'ti ti-player-play';
+          document.querySelector('.track-name').classList.remove('scrolling');
+          cancelAnimationFrame(raf);
+        }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>
