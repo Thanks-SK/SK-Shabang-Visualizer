@@ -19,4 +19,4 @@ Built this for the fun of it. Sometimes you just want to make something stupid a
 
 ## live demo
 
-[https://Thanks-SK.github.io/drake-shabang-SK](https://Thanks-SK.github.io/drake-shabang-SK)
+[https://thanks-sk.github.io/SK-Shabang-Visualizer](https://thanks-sk.github.io/SK-Shabang-Visualizer/)
